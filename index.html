@@ -135,9 +135,6 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <button type="button" onclick="fillSampleData()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition">
-          Isi Data Contoh
-        </button>
         <button type="button" onclick="openResetModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition">
           Hapus / Reset
         </button>
@@ -156,7 +153,7 @@
       <!-- Panduan Singkat 3 Langkah untuk Pelamar -->
       <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-xs sm:text-sm text-blue-950 space-y-1">
         <p class="font-bold text-blue-900">Cara Pengisian:</p>
-        <p>1. Lengkapi seluruh data diri Anda di bawah ini (otomatis terketik <strong>HURUF CETAK</strong>).</p>
+        <p>1. Lengkapi seluruh data bertanda <span class="text-rose-600 font-bold">*</span> (otomatis terketik <strong>HURUF CETAK</strong>). Nomor Rekening BCA boleh dikosongkan jika belum ada.</p>
         <p>2. Jika sudah selesai, tekan tombol hijau <strong>"Selesai &amp; Kirim ke WA Admin"</strong> di bagian paling bawah.</p>
       </div>
 
@@ -239,28 +236,28 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <!-- Nama Lengkap -->
           <div class="md:col-span-2">
-            <label for="nama_lengkap" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
+            <label for="nama_lengkap" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap <span class="text-rose-500">*</span></label>
             <input type="text" id="nama_lengkap" data-uppercase="true" placeholder="NAMA LENGKAP SESUAI KTP"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
           </div>
 
           <!-- Tempat, Tgl & Lahir -->
           <div>
-            <label for="ttl" class="block text-xs font-bold text-slate-700 mb-1">Tempat, Tgl &amp; Lahir</label>
+            <label for="ttl" class="block text-xs font-bold text-slate-700 mb-1">Tempat, Tgl &amp; Lahir <span class="text-rose-500">*</span></label>
             <input type="text" id="ttl" data-uppercase="true" placeholder="CONTOH: JAMBI, 17 AGUSTUS 1998"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
           </div>
 
           <!-- NIK (Ktp) -->
           <div>
-            <label for="nik" class="block text-xs font-bold text-slate-700 mb-1">NIK (Ktp)</label>
+            <label for="nik" class="block text-xs font-bold text-slate-700 mb-1">NIK (Ktp) <span class="text-rose-500">*</span></label>
             <input type="text" id="nik" inputmode="numeric" maxlength="16" data-uppercase="true" placeholder="16 DIGIT NOMOR INDUK KEPENDUDUKAN"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
           </div>
 
           <!-- Jenis Kelamin -->
           <div>
-            <label for="jenis_kelamin" class="block text-xs font-bold text-slate-700 mb-1">Jenis Kelamin</label>
+            <label for="jenis_kelamin" class="block text-xs font-bold text-slate-700 mb-1">Jenis Kelamin <span class="text-rose-500">*</span></label>
             <select id="jenis_kelamin"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
               <option value="">-- PILIH JENIS KELAMIN --</option>
@@ -271,7 +268,7 @@
 
           <!-- Agama -->
           <div>
-            <label for="agama" class="block text-xs font-bold text-slate-700 mb-1">Agama</label>
+            <label for="agama" class="block text-xs font-bold text-slate-700 mb-1">Agama <span class="text-rose-500">*</span></label>
             <select id="agama"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
               <option value="">-- PILIH AGAMA --</option>
@@ -286,7 +283,7 @@
 
           <!-- Status Perkawinan -->
           <div>
-            <label for="status_perkawinan" class="block text-xs font-bold text-slate-700 mb-1">Status Perkawinan</label>
+            <label for="status_perkawinan" class="block text-xs font-bold text-slate-700 mb-1">Status Perkawinan <span class="text-rose-500">*</span></label>
             <select id="status_perkawinan"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
               <option value="">-- PILIH STATUS --</option>
@@ -299,7 +296,7 @@
 
           <!-- Jumlah Anak -->
           <div>
-            <label for="jumlah_anak" class="block text-xs font-bold text-slate-700 mb-1">Jumlah anak (Otomatis ditambah kata "Orang")</label>
+            <label for="jumlah_anak" class="block text-xs font-bold text-slate-700 mb-1">Jumlah anak <span class="text-rose-500">*</span> <span class="font-normal text-slate-500">(Isi 0 jika belum ada)</span></label>
             <div class="relative flex items-center">
               <input type="number" id="jumlah_anak" min="0" max="20" value="0"
                 class="w-full px-3.5 py-2.5 pr-16 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
@@ -309,56 +306,56 @@
 
           <!-- Alamat Tinggal -->
           <div class="md:col-span-2">
-            <label for="alamat_tinggal" class="block text-xs font-bold text-slate-700 mb-1">Alamat Tinggal</label>
+            <label for="alamat_tinggal" class="block text-xs font-bold text-slate-700 mb-1">Alamat Tinggal <span class="text-rose-500">*</span></label>
             <input type="text" id="alamat_tinggal" data-uppercase="true" placeholder="ALAMAT DOMISILI SAAT INI (JL, RT/RW, KELURAHAN, KECAMATAN, KOTA)"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
           </div>
 
           <!-- No Telephone -->
           <div>
-            <label for="no_telp" class="block text-xs font-bold text-slate-700 mb-1">No Telephone</label>
-            <input type="tel" id="no_telp" data-uppercase="true" placeholder="CONTOH: 081234567890"
+            <label for="no_telp" class="block text-xs font-bold text-slate-700 mb-1">No Telephone <span class="text-rose-500">*</span></label>
+            <input type="tel" id="no_telp" inputmode="tel" data-uppercase="true" placeholder="CONTOH: 081234567890"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
           </div>
 
-          <!-- No Rekening BCA -->
+          <!-- No Rekening BCA (Opsional) -->
           <div>
-            <label for="no_rek_bca" class="block text-xs font-bold text-slate-700 mb-1">No Rekening BCA</label>
-            <input type="text" id="no_rek_bca" data-uppercase="true" placeholder="NOMOR REKENING BCA PRIBADI"
+            <label for="no_rek_bca" class="block text-xs font-bold text-slate-700 mb-1">No Rekening BCA <span class="text-slate-400 font-normal">(Opsional / Jika Ada)</span></label>
+            <input type="text" id="no_rek_bca" inputmode="numeric" data-uppercase="true" placeholder="NOMOR REKENING BCA PRIBADI"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
           </div>
 
           <!-- Alamat Keluarga -->
           <div class="md:col-span-2">
-            <label for="alamat_keluarga" class="block text-xs font-bold text-slate-700 mb-1">Alamat Keluarga</label>
+            <label for="alamat_keluarga" class="block text-xs font-bold text-slate-700 mb-1">Alamat Keluarga <span class="text-rose-500">*</span></label>
             <input type="text" id="alamat_keluarga" data-uppercase="true" placeholder="ALAMAT KELUARGA / ORANG TUA"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
           </div>
 
           <!-- No Telp Keluarga (Serumah) -->
           <div>
-            <label for="telp_keluarga_serumah" class="block text-xs font-bold text-slate-700 mb-1">No Telp Keluarga (Serumah)</label>
-            <input type="tel" id="telp_keluarga_serumah" data-uppercase="true" placeholder="NOMOR TELEPON KELUARGA SERUMAH"
+            <label for="telp_keluarga_serumah" class="block text-xs font-bold text-slate-700 mb-1">No Telp Keluarga (Serumah) <span class="text-rose-500">*</span></label>
+            <input type="tel" id="telp_keluarga_serumah" inputmode="tel" data-uppercase="true" placeholder="NOMOR TELEPON KELUARGA SERUMAH"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
           </div>
 
           <!-- No Telp Keluarga (Tidak Serumah) -->
           <div>
-            <label for="telp_keluarga_tidak_serumah" class="block text-xs font-bold text-slate-700 mb-1">No Telp Keluarga (Tidak Serumah)</label>
-            <input type="tel" id="telp_keluarga_tidak_serumah" data-uppercase="true" placeholder="NOMOR TELEPON KELUARGA TIDAK SERUMAH"
+            <label for="telp_keluarga_tidak_serumah" class="block text-xs font-bold text-slate-700 mb-1">No Telp Keluarga (Tidak Serumah) <span class="text-rose-500">*</span></label>
+            <input type="tel" id="telp_keluarga_tidak_serumah" inputmode="tel" data-uppercase="true" placeholder="NOMOR TELEPON KELUARGA TIDAK SERUMAH"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
           </div>
 
           <!-- Nama Penjamin -->
           <div>
-            <label for="nama_penjamin" class="block text-xs font-bold text-slate-700 mb-1">Nama Penjamin</label>
+            <label for="nama_penjamin" class="block text-xs font-bold text-slate-700 mb-1">Nama Penjamin <span class="text-rose-500">*</span></label>
             <input type="text" id="nama_penjamin" data-uppercase="true" placeholder="NAMA LENGKAP PENJAMIN"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
           </div>
 
           <!-- Hubungan Dengan Penjamin -->
           <div>
-            <label for="hubungan_penjamin" class="block text-xs font-bold text-slate-700 mb-1">Hubungan Dengan Penjamin</label>
+            <label for="hubungan_penjamin" class="block text-xs font-bold text-slate-700 mb-1">Hubungan Dengan Penjamin <span class="text-rose-500">*</span></label>
             <input type="text" id="hubungan_penjamin" data-uppercase="true" placeholder="CONTOH: ORANG TUA / SUAMI / ISTRI / SAUDARA"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
           </div>
@@ -366,15 +363,20 @@
       </div>
 
       <!-- Tombol Utama Bawah: Langsung Selesai & Kirim ke WA Admin -->
-      <div class="pt-1 pb-8">
+      <div class="pt-1 pb-8 space-y-3">
         <button type="button" onclick="openWhatsAppModal()"
           class="w-full px-6 py-4 rounded-2xl text-base font-bold bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.99] shadow-md transition flex items-center justify-center gap-2">
           <span>Selesai &amp; Kirim ke WA Admin</span>
           <span>&rarr;</span>
         </button>
-        <p class="text-center text-[11px] text-slate-500 mt-2">
+        <p class="text-center text-[11px] text-slate-500">
           Otomatis membuat file PDF A4 dan mengirimkannya ke WhatsApp Admin Pemberkasan (0822-7846-5631).
         </p>
+        <div class="text-center pt-1">
+          <button type="button" onclick="fillSampleData()" class="px-3 py-1.5 rounded-lg text-[11px] font-medium text-slate-500 bg-slate-200/70 hover:bg-slate-200 transition">
+            Isi Data Contoh (Mode Uji Coba)
+          </button>
+        </div>
       </div>
     </section>
 
@@ -628,17 +630,67 @@
     const STORAGE_KEY = 'formulir_aplikasi_karyawan_data_v1';
     const FIXED_WA_ADMIN = '6282278465631';
 
+    // Daftar kolom wajib beserta label untuk validasi (Semua wajib kecuali no_rek_bca)
+    const REQUIRED_FIELDS = [
+      { id: 'posisi', label: 'Posisi Yang Dilamar' },
+      { id: 'nama_lengkap', label: 'Nama Lengkap' },
+      { id: 'ttl', label: 'Tempat, Tgl & Lahir' },
+      { id: 'nik', label: 'NIK (KTP)' },
+      { id: 'jenis_kelamin', label: 'Jenis Kelamin' },
+      { id: 'agama', label: 'Agama' },
+      { id: 'status_perkawinan', label: 'Status Perkawinan' },
+      { id: 'jumlah_anak', label: 'Jumlah Anak' },
+      { id: 'alamat_tinggal', label: 'Alamat Tinggal' },
+      { id: 'no_telp', label: 'No Telephone' },
+      { id: 'alamat_keluarga', label: 'Alamat Keluarga' },
+      { id: 'telp_keluarga_serumah', label: 'No Telp Keluarga (Serumah)' },
+      { id: 'telp_keluarga_tidak_serumah', label: 'No Telp Keluarga (Tidak Serumah)' },
+      { id: 'nama_penjamin', label: 'Nama Penjamin' },
+      { id: 'hubungan_penjamin', label: 'Hubungan Dengan Penjamin' }
+    ];
+
+    /**
+     * VALIDASI SELURUH KOLOM WAJIB (KECUALI NO REKENING BCA)
+     */
+    function validateAllRequiredFields() {
+      // Bersihkan penanda error sebelumnya
+      FIELD_IDS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200', 'bg-rose-50/40');
+        }
+      });
+
+      for (const field of REQUIRED_FIELDS) {
+        const el = document.getElementById(field.id);
+        if (!el) continue;
+        const val = el.value.trim();
+
+        if (val === '') {
+          el.classList.add('border-rose-500', 'ring-2', 'ring-rose-200', 'bg-rose-50/40');
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.focus();
+          showToast(`Kolom "${field.label}" wajib diisi sebelum mengirim.`, 'error');
+          return false;
+        }
+
+        if (field.id === 'nik' && val.length !== 16) {
+          el.classList.add('border-rose-500', 'ring-2', 'ring-rose-200', 'bg-rose-50/40');
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.focus();
+          showToast('NIK (KTP) harus terdiri dari tepat 16 digit angka.', 'error');
+          return false;
+        }
+      }
+
+      return true;
+    }
+
     /**
      * MODAL KIRIM PDF KE WHATSAPP ADMIN (LANGSUNG PROSES OTOMATIS)
      */
     function openWhatsAppModal() {
-      const nama = document.getElementById('nama_lengkap').value.trim();
-      const posisi = document.getElementById('posisi').value.trim();
-
-      if (!posisi || !nama) {
-        showToast('Mohon isi minimal Posisi Yang Dilamar dan Nama Lengkap terlebih dahulu.', 'error');
-        if (!posisi) document.getElementById('posisi').focus();
-        else document.getElementById('nama_lengkap').focus();
+      if (!validateAllRequiredFields()) {
         return;
       }
 
@@ -759,6 +811,7 @@
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
 
         // Siapkan tautan langsung ke nomor WhatsApp Admin permanen (6282278465631)
         const encodedText = encodeURIComponent(pesanWA);
@@ -934,11 +987,18 @@
     function bindInputListeners() {
       document.querySelectorAll('[data-uppercase="true"]').forEach((input) => {
         input.addEventListener('input', function () {
-          const start = this.selectionStart;
-          const end = this.selectionEnd;
-          this.value = this.value.toUpperCase();
-          if (typeof start === 'number' && typeof end === 'number') {
-            this.setSelectionRange(start, end);
+          const upper = this.value.toUpperCase();
+          if (this.value !== upper) {
+            const start = this.selectionStart;
+            const end = this.selectionEnd;
+            this.value = upper;
+            try {
+              if (typeof start === 'number' && typeof end === 'number') {
+                this.setSelectionRange(start, end);
+              }
+            } catch (e) {
+              // Abaikan pada browser mobile yang tidak mendukung selectionRange
+            }
           }
         });
       });
@@ -950,26 +1010,24 @@
         });
       }
 
+      const rekInput = document.getElementById('no_rek_bca');
+      if (rekInput) {
+        rekInput.addEventListener('input', function () {
+          this.value = this.value.replace(/\D/g, '');
+        });
+      }
+
       FIELD_IDS.forEach((id) => {
         const el = document.getElementById(id);
         if (!el) return;
-        el.addEventListener('input', () => {
+        const handleUpdate = () => {
+          el.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200', 'bg-rose-50/40');
           saveFormToStorage();
           updatePrintPreview();
-        });
-        el.addEventListener('change', () => {
-          saveFormToStorage();
-          updatePrintPreview();
-        });
+        };
+        el.addEventListener('input', handleUpdate);
+        el.addEventListener('change', handleUpdate);
       });
-    }
-
-    /**
-     * CETAK PRINTER LANGSUNG
-     */
-    function printDocument() {
-      updatePrintPreview();
-      window.print();
     }
 
     /**
@@ -1024,6 +1082,7 @@
       FIELD_IDS.forEach((id) => {
         const el = document.getElementById(id);
         if (!el) return;
+        el.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200', 'bg-rose-50/40');
         el.value = id === 'jumlah_anak' ? '0' : '';
       });
       localStorage.removeItem(STORAGE_KEY);
