@@ -117,147 +117,113 @@
 
   <!-- Header Navigasi Utama -->
   <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
       <div>
-        <div class="flex items-center gap-2">
-          <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-blue-600 text-white font-bold text-sm">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-blue-600 text-white font-bold text-sm shadow-xs">
             HR
           </span>
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
-            Aplikasi Formulir Aplikasi Karyawan
-          </h1>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">
+              Formulir Aplikasi Karyawan
+            </h1>
+            <p class="text-xs text-slate-500">
+              Tanggal Otomatis: <span id="badge-today-date" class="font-semibold text-slate-700">Jambi, 02 Desember 2026</span>
+            </p>
+          </div>
         </div>
-        <p class="text-xs text-slate-500 mt-0.5">
-          Tanggal Cetak Otomatis: <span id="badge-today-date" class="font-semibold text-slate-700">Jambi, 02 Desember 2026</span>
-        </p>
       </div>
 
-      <!-- Navigasi Tab -->
-      <div class="flex items-center bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
-        <button type="button" id="nav-btn-form" onclick="switchTab('form')"
-          class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-blue-700 shadow-xs transition">
-          1. Isi Formulir
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="fillSampleData()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition">
+          Isi Data Contoh
         </button>
-        <button type="button" id="nav-btn-preview" onclick="switchTab('preview')"
-          class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
-          2. Pratinjau &amp; Cetak A4
+        <button type="button" onclick="openResetModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition">
+          Hapus / Reset
         </button>
       </div>
     </div>
   </header>
 
   <!-- Konten Utama -->
-  <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6">
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-5">
 
     <!-- ========================================================= -->
-    <!-- TAB 1: FORMULIR PENGISIAN PELAMAR                         -->
+    <!-- TAB 1: FORMULIR PENGISIAN PELAMAR (SEDERHANA & RAMAH AWAM)-->
     <!-- ========================================================= -->
-    <section id="tab-form" class="space-y-6">
+    <section id="tab-form" class="space-y-5">
 
-      <!-- Bilah Aksi Cepat -->
-      <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div class="text-xs sm:text-sm text-blue-900">
-          <span class="font-bold">Petunjuk:</span> Semua kolom teks otomatis diubah ke <span class="font-bold underline">HURUF CETAK</span>.
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="fillSampleData()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-blue-700 border border-blue-200 hover:bg-blue-100 transition">
-            Isi Data Contoh
-          </button>
-          <button type="button" onclick="downloadPDF()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">
-            Unduh PDF
-          </button>
-          <button type="button" onclick="openWhatsAppModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition flex items-center gap-1.5">
-            <span>Kirim PDF ke WA Admin</span>
-          </button>
-          <button type="button" onclick="openResetModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-rose-600 border border-rose-200 hover:bg-rose-50 transition">
-            Reset Form
-          </button>
-        </div>
+      <!-- Panduan Singkat 3 Langkah untuk Pelamar -->
+      <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-xs sm:text-sm text-blue-950 space-y-1">
+        <p class="font-bold text-blue-900">Cara Pengisian:</p>
+        <p>1. Lengkapi seluruh data diri Anda di bawah ini (otomatis terketik <strong>HURUF CETAK</strong>).</p>
+        <p>2. Jika sudah selesai, tekan tombol hijau <strong>"Selesai &amp; Kirim ke WA Admin"</strong> di bagian paling bawah.</p>
       </div>
 
-      <!-- Modal Kirim PDF ke WhatsApp Admin Pemberkasan -->
-      <div id="wa-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+      <!-- Modal Kirim PDF ke WhatsApp Admin Pemberkasan (Nomor Permanen: 082278465631) -->
+      <div id="wa-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
         <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200">
           <div class="flex items-center gap-3 mb-3">
-            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg">
+            <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg shrink-0">
               WA
             </div>
             <div>
-              <h3 class="text-base font-bold text-slate-900">Kirim PDF ke WA Admin Pemberkasan</h3>
-              <p class="text-xs text-slate-500">File PDF A4 akan otomatis dibuat dari data formulir Anda.</p>
+              <h3 class="text-base font-bold text-slate-900">Kirim Formulir ke WA Admin</h3>
+              <p class="text-xs text-slate-600">Tujuan: <strong class="text-emerald-700">Admin Pemberkasan (0822-7846-5631)</strong></p>
             </div>
           </div>
 
-          <div class="space-y-3 mt-4">
-            <div>
-              <label for="wa-admin-number" class="block text-xs font-bold text-slate-700 mb-1">
-                Nomor WhatsApp Admin Pemberkasan (Opsional jika pakai Bagikan HP)
-              </label>
-              <input type="tel" id="wa-admin-number" placeholder="CONTOH: 081234567890"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" />
-              <p class="text-[11px] text-slate-500 mt-1">
-                Nomor admin tersimpan otomatis di browser HP agar pelamar berikutnya tinggal klik kirim.
-              </p>
-            </div>
-
-            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 space-y-1">
-              <p class="font-bold">Cara Kerja di HP Pelamar:</p>
-              <p>1. Sistem langsung membuat file PDF <strong>FORMULIR_KARYAWAN_[NAMA].pdf</strong>.</p>
-              <p>2. Jika HP mendukung fitur <em>Share File</em>, aplikasi WhatsApp langsung terbuka membawa lampiran PDF.</p>
-              <p>3. Jika tidak didukung browser, file PDF otomatis terunduh dan chat WA Admin terbuka untuk melampirkan file.</p>
-            </div>
+          <!-- Status Loading saat PDF dibuat -->
+          <div id="wa-loading-panel" class="my-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-2">
+            <div class="inline-block w-6 h-6 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin"></div>
+            <p class="text-xs font-semibold text-slate-700">Sedang menyiapkan file PDF formulir Anda...</p>
           </div>
 
-          <div class="mt-6 flex flex-col-reverse sm:flex-row justify-end gap-2.5">
-            <button type="button" onclick="closeWhatsAppModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
-              Batal
-            </button>
-            <button type="button" id="btn-process-wa-pdf" onclick="generateAndSharePDFToWA()" class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition flex items-center justify-center gap-2">
-              <span id="wa-btn-label">Buat &amp; Kirim PDF Sekarang</span>
-            </button>
-          </div>
-
-          <!-- Panel Aksi Lanjutan jika Browser Memblokir Pembukaan Otomatis -->
+          <!-- Panel Aksi Setelah PDF Selesai Dibuat -->
           <div id="wa-ready-panel" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-300 space-y-3">
-            <div class="text-xs text-emerald-950 font-semibold">
-              &#9989; File PDF <span id="wa-ready-filename" class="underline font-bold"></span> sudah siap &amp; tersimpan di folder Download!
+            <div class="text-xs text-emerald-950 font-semibold leading-relaxed">
+              &#9989; File PDF <span id="wa-ready-filename" class="underline font-bold"></span> sudah siap!
             </div>
 
             <!-- Panduan Visual 2 Langkah untuk Desktop / Browser Tanpa Share File -->
-            <div id="wa-desktop-guide" class="hidden bg-white border border-emerald-200 rounded-lg p-3 text-[11px] text-slate-700 space-y-1.5">
-              <p class="font-bold text-slate-900">Langkah Melampirkan File di WhatsApp:</p>
-              <p>1. Klik tombol hijau <strong>Buka WhatsApp Admin Sekarang</strong> di bawah.</p>
-              <p>2. Di dalam chat WhatsApp, klik ikon <strong>Klip Kertas (&#128206;) / +</strong> &rarr; pilih <strong>Dokumen</strong> &rarr; pilih file <span id="wa-guide-filename" class="font-semibold text-blue-700"></span> di folder <strong>Download</strong>.</p>
+            <div id="wa-desktop-guide" class="hidden bg-white border border-emerald-200 rounded-lg p-3 text-xs text-slate-700 space-y-1.5 leading-relaxed">
+              <p class="font-bold text-slate-900">Langkah Terakhir:</p>
+              <p>1. Tekan tombol hijau <strong>Buka WhatsApp Admin</strong> di bawah.</p>
+              <p>2. Di chat WhatsApp Admin, tekan ikon <strong>Klip Kertas (&#128206;) / +</strong> &rarr; pilih <strong>Dokumen</strong> &rarr; pilih file <span id="wa-guide-filename" class="font-bold text-blue-700"></span> di folder <strong>Download</strong>, lalu kirim.</p>
             </div>
 
-            <div class="flex flex-col gap-2">
-              <button type="button" id="btn-share-native-now" class="hidden w-full px-4 py-3 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 shadow-xs transition">
-                &#128228; Kirim File PDF Langsung ke WhatsApp (HP)
+            <div class="flex flex-col gap-2.5 pt-1">
+              <button type="button" id="btn-share-native-now" class="hidden w-full px-4 py-3.5 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">
+                &#128228; Kirim File PDF ke WA Admin Sekarang
               </button>
               <a id="btn-open-wa-direct" href="#" target="_blank" rel="noopener noreferrer"
-                class="w-full text-center px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition">
-                Buka WhatsApp Admin Sekarang &rarr;
+                class="w-full text-center px-4 py-3 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">
+                Buka WhatsApp Admin (0822-7846-5631) &rarr;
               </a>
             </div>
+          </div>
+
+          <div class="mt-5 flex justify-end">
+            <button type="button" onclick="closeWhatsAppModal()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+              Tutup
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- Posisi Yang Dilamar (Tanpa Input Upload Pas Photo) -->
+      <!-- Posisi Yang Dilamar -->
       <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-5 sm:p-6">
         <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 mb-4 flex items-center gap-2">
           <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 text-xs flex items-center justify-center font-bold">A</span>
           Posisi Yang Dilamar
         </h2>
 
-        <div class="space-y-4">
-          <div>
-            <label for="posisi" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-              Posisi Yang Dilamar <span class="text-rose-500">*</span>
-            </label>
-            <input type="text" id="posisi" data-uppercase="true" placeholder="CONTOH: STAFF ADMINISTRASI / OPERATOR PRODUKSI"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-semibold focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
-          </div>
+        <div>
+          <label for="posisi" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            Posisi Yang Dilamar <span class="text-rose-500">*</span>
+          </label>
+          <input type="text" id="posisi" data-uppercase="true" placeholder="CONTOH: STAFF ADMINISTRASI / OPERATOR PRODUKSI"
+            class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm uppercase font-semibold focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
         </div>
       </div>
 
@@ -399,51 +365,23 @@
         </div>
       </div>
 
-      <!-- Tombol Bawah untuk Lanjut Pratinjau & Kirim WA -->
-      <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-2 pb-6">
-        <button type="button" onclick="switchTab('preview')"
-          class="w-full sm:w-auto px-6 py-3 rounded-xl text-sm font-bold bg-slate-800 text-white hover:bg-slate-900 shadow-sm transition">
-          Lihat Pratinjau Dokumen A4 &rarr;
-        </button>
+      <!-- Tombol Utama Bawah: Langsung Selesai & Kirim ke WA Admin -->
+      <div class="pt-1 pb-8">
         <button type="button" onclick="openWhatsAppModal()"
-          class="w-full sm:w-auto px-6 py-3.5 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">
-          Selesai &amp; Kirim PDF ke WA Admin
+          class="w-full px-6 py-4 rounded-2xl text-base font-bold bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.99] shadow-md transition flex items-center justify-center gap-2">
+          <span>Selesai &amp; Kirim ke WA Admin</span>
+          <span>&rarr;</span>
         </button>
+        <p class="text-center text-[11px] text-slate-500 mt-2">
+          Otomatis membuat file PDF A4 dan mengirimkannya ke WhatsApp Admin Pemberkasan (0822-7846-5631).
+        </p>
       </div>
     </section>
 
     <!-- ========================================================= -->
-    <!-- TAB 2: PRATINJAU & CETAK A4 PRESISI                       -->
+    <!-- TAB 2: LEMBAR DOKUMEN A4 (TERSEMBUNYI UNTUK RENDER PDF)   -->
     <!-- ========================================================= -->
     <section id="tab-preview" class="hidden space-y-4">
-
-      <!-- Bilah Kontrol Pratinjau -->
-      <div class="no-print bg-white border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-xs">
-        <div>
-          <h2 class="text-sm font-bold text-slate-900">Pratinjau Cetak Kertas A4</h2>
-          <p class="text-xs text-slate-500">Pastikan seluruh data sudah benar sebelum mencetak atau menyimpan sebagai PDF.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="switchTab('form')"
-            class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-            &larr; Kembali Edit
-          </button>
-          <button type="button" onclick="downloadPDF()"
-            class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">
-            Unduh PDF
-          </button>
-          <button type="button" onclick="openWhatsAppModal()"
-            class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs transition">
-            Kirim PDF ke WA Admin
-          </button>
-          <button type="button" onclick="printDocument()"
-            class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900 transition">
-            Cetak Printer
-          </button>
-        </div>
-      </div>
-
-      <!-- Wrapper Scroll Horizontal di Layar Kecil agar Lembar A4 Tidak Terpotong -->
       <div class="preview-scroll-wrapper overflow-x-auto pb-6">
         <div id="a4-document-target" class="a4-sheet shadow-lg border border-slate-300">
 
@@ -688,24 +626,10 @@
     ];
 
     const STORAGE_KEY = 'formulir_aplikasi_karyawan_data_v1';
-    const WA_ADMIN_STORAGE_KEY = 'formulir_aplikasi_karyawan_wa_admin_v1';
+    const FIXED_WA_ADMIN = '6282278465631';
 
     /**
-     * NORMALISASI NOMOR WHATSAPP INDONESIA (08xxx -> 628xxx)
-     */
-    function normalizePhoneNumberWA(raw) {
-      if (!raw) return '';
-      let digits = raw.replace(/\D/g, '');
-      if (digits.startsWith('0')) {
-        digits = '62' + digits.slice(1);
-      } else if (digits.startsWith('8')) {
-        digits = '62' + digits;
-      }
-      return digits;
-    }
-
-    /**
-     * MODAL KIRIM PDF KE WHATSAPP ADMIN
+     * MODAL KIRIM PDF KE WHATSAPP ADMIN (LANGSUNG PROSES OTOMATIS)
      */
     function openWhatsAppModal() {
       const nama = document.getElementById('nama_lengkap').value.trim();
@@ -718,87 +642,87 @@
         return;
       }
 
-      const savedWa = localStorage.getItem(WA_ADMIN_STORAGE_KEY) || '';
-      const waInput = document.getElementById('wa-admin-number');
-      if (waInput && !waInput.value && savedWa) {
-        waInput.value = savedWa;
-      }
-
-      // Reset panel hasil setiap kali modal dibuka
+      const loadingPanel = document.getElementById('wa-loading-panel');
       const readyPanel = document.getElementById('wa-ready-panel');
+      if (loadingPanel) loadingPanel.classList.remove('hidden');
       if (readyPanel) readyPanel.classList.add('hidden');
 
       const modal = document.getElementById('wa-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+
+      // Langsung proses pembuatan PDF A4 tanpa perlu klik tombol tambahan
+      generateAndSharePDFToWA();
     }
 
     function closeWhatsAppModal() {
       const modal = document.getElementById('wa-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function getPdfFileName() {
+      const namaRaw = document.getElementById('nama_lengkap').value.trim().toUpperCase();
+      const safeName = namaRaw ? namaRaw.replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '') : 'PELAMAR';
+      return `FORMULIR_KARYAWAN_${safeName}.pdf`;
     }
 
     /**
-     * MEMBUAT BLOB FILE PDF DARI LEMBAR A4 (BEBAS OFFSET & POTONGAN KIRI/KANAN)
+     * MERENDER LEMBAR A4 MENJADI BLOB PDF SECARA PRESISI TANPA TERPOTONG
      */
     async function createA4PdfBlob() {
       updatePrintPreview();
+      const originalSheet = document.getElementById('a4-document-target');
 
-      const sourceElement = document.getElementById('a4-document-target');
-
-      // Buat kontainer terisolasi di koordinat (0,0) agar tidak tergeser margin:auto atau scroll layar
+      // Kloning lembar A4 ke kontainer terisolasi tepat di koordinat (0,0)
       const sandbox = document.createElement('div');
       sandbox.style.position = 'fixed';
       sandbox.style.left = '0';
       sandbox.style.top = '0';
-      sandbox.style.width = '210mm';
-      sandbox.style.height = '296mm';
-      sandbox.style.margin = '0';
-      sandbox.style.padding = '0';
+      sandbox.style.width = '794px';
+      sandbox.style.height = '1118px';
       sandbox.style.background = '#ffffff';
       sandbox.style.zIndex = '-9999';
-      sandbox.style.opacity = '0.01';
-      sandbox.style.pointerEvents = 'none';
       sandbox.style.overflow = 'hidden';
 
-      const clonedSheet = sourceElement.cloneNode(true);
+      const clonedSheet = originalSheet.cloneNode(true);
       clonedSheet.style.margin = '0';
-      clonedSheet.style.border = 'none';
       clonedSheet.style.boxShadow = 'none';
-      clonedSheet.style.width = '210mm';
-      clonedSheet.style.height = '296mm';
+      clonedSheet.style.border = 'none';
+      clonedSheet.style.width = '794px';
+      clonedSheet.style.maxWidth = '794px';
+      clonedSheet.style.height = '1118px';
+      clonedSheet.style.maxHeight = '1118px';
 
       sandbox.appendChild(clonedSheet);
       document.body.appendChild(sandbox);
 
-      const rect = clonedSheet.getBoundingClientRect();
-
-      const opt = {
-        margin: 0,
-        filename: getPdfFileName(),
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: {
-          scale: 2,
-          useCORS: true,
-          letterRendering: true,
-          x: 0,
-          y: 0,
-          scrollX: 0,
-          scrollY: 0,
-          width: Math.round(rect.width),
-          height: Math.round(rect.height),
-          windowWidth: Math.round(rect.width),
-          windowHeight: Math.round(rect.height)
-        },
-        jsPDF: {
-          unit: 'mm',
-          format: 'a4',
-          orientation: 'portrait'
-        }
-      };
-
       try {
+        const opt = {
+          margin: 0,
+          filename: getPdfFileName(),
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            scrollX: 0,
+            scrollY: 0,
+            x: 0,
+            y: 0,
+            width: 794,
+            height: 1118,
+            windowWidth: 794,
+            windowHeight: 1118
+          },
+          jsPDF: {
+            unit: 'mm',
+            format: 'a4',
+            orientation: 'portrait'
+          }
+        };
+
         const pdfBlob = await html2pdf().set(opt).from(clonedSheet).outputPdf('blob');
         return pdfBlob;
       } finally {
@@ -807,45 +731,10 @@
     }
 
     /**
-     * NAMA FILE PDF BERDASARKAN NAMA PELAMAR
-     */
-    function getPdfFileName() {
-      const nama = (document.getElementById('nama_lengkap').value || 'PELAMAR')
-        .trim()
-        .toUpperCase()
-        .replace(/[^A-Z0-9]+/g, '_');
-      return `FORMULIR_KARYAWAN_${nama}.pdf`;
-    }
-
-    /**
-     * UNDUH PDF LANGSUNG KE PERANGKAT
-     */
-    async function downloadPDF() {
-      try {
-        showToast('Sedang menyiapkan file PDF A4...', 'info');
-        const blob = await createA4PdfBlob();
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = getPdfFileName();
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-        showToast('File PDF A4 berhasil diunduh.', 'success');
-      } catch (err) {
-        console.error(err);
-        showToast('Gagal membuat file PDF. Silakan coba lagi.', 'error');
-      }
-    }
-
-    /**
-     * BUAT PDF DAN BAGIKAN LANGSUNG KE WHATSAPP ADMIN PEMBERKASAN
+     * BUAT PDF DAN BAGIKAN LANGSUNG KE WHATSAPP ADMIN PEMBERKASAN (082278465631)
      */
     async function generateAndSharePDFToWA() {
-      const btn = document.getElementById('btn-process-wa-pdf');
-      const btnLabel = document.getElementById('wa-btn-label');
-      const rawWaInput = document.getElementById('wa-admin-number').value.trim();
+      const loadingPanel = document.getElementById('wa-loading-panel');
       const readyPanel = document.getElementById('wa-ready-panel');
       const readyFilename = document.getElementById('wa-ready-filename');
       const desktopGuide = document.getElementById('wa-desktop-guide');
@@ -853,24 +742,16 @@
       const btnShareNativeNow = document.getElementById('btn-share-native-now');
       const btnOpenWaDirect = document.getElementById('btn-open-wa-direct');
 
-      if (rawWaInput) {
-        localStorage.setItem(WA_ADMIN_STORAGE_KEY, rawWaInput);
-      }
-
-      const normalizedWa = normalizePhoneNumberWA(rawWaInput);
       const nama = document.getElementById('nama_lengkap').value.trim().toUpperCase();
       const posisi = document.getElementById('posisi').value.trim().toUpperCase();
       const fileName = getPdfFileName();
-
-      btn.disabled = true;
-      btnLabel.textContent = 'Memproses PDF A4...';
 
       try {
         const pdfBlob = await createA4PdfBlob();
         const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
         const pesanWA = `Halo Admin Pemberkasan, berikut saya lampirkan Formulir Aplikasi Karyawan (PDF):\n\n*Nama:* ${nama}\n*Posisi Dilamar:* ${posisi}\n\nTerima kasih.`;
 
-        // Selalu unduh file PDF ke HP/komputer agar pelamar punya salinan dokumennya
+        // Unduh file PDF ke HP/komputer sebagai salinan & lampiran
         const url = URL.createObjectURL(pdfBlob);
         const link = document.createElement('a');
         link.href = url;
@@ -879,13 +760,11 @@
         link.click();
         document.body.removeChild(link);
 
-        // Siapkan tautan langsung WhatsApp
-        const encodedText = encodeURIComponent(pesanWA + '\n\n(File PDF terlampir dari folder Download)');
-        const waUrl = normalizedWa
-          ? `https://wa.me/${normalizedWa}?text=${encodedText}`
-          : `https://api.whatsapp.com/send?text=${encodedText}`;
+        // Siapkan tautan langsung ke nomor WhatsApp Admin permanen (6282278465631)
+        const encodedText = encodeURIComponent(pesanWA);
+        const waUrl = `https://wa.me/${FIXED_WA_ADMIN}?text=${encodedText}`;
 
-        // Tampilkan panel tombol klik langsung (menghindari pemblokiran popup & UserActivation browser)
+        if (loadingPanel) loadingPanel.classList.add('hidden');
         readyFilename.textContent = fileName;
         if (guideFilename) guideFilename.textContent = fileName;
         btnOpenWaDirect.href = waUrl;
@@ -903,6 +782,9 @@
         if (canShareFiles) {
           if (desktopGuide) desktopGuide.classList.add('hidden');
           btnShareNativeNow.classList.remove('hidden');
+          btnOpenWaDirect.classList.remove('bg-emerald-600', 'text-white', 'hover:bg-emerald-700');
+          btnOpenWaDirect.classList.add('bg-white', 'text-emerald-700', 'border', 'border-emerald-300', 'hover:bg-emerald-100');
+
           btnShareNativeNow.onclick = async () => {
             try {
               await navigator.share({
@@ -917,7 +799,6 @@
             }
           };
 
-          // Coba panggil share langsung; jika ditolak browser karena delay async, tombol biru di atas siap diklik
           try {
             await navigator.share({
               title: 'Formulir Aplikasi Karyawan',
@@ -930,19 +811,17 @@
             if (autoShareErr && autoShareErr.name === 'AbortError') {
               return;
             }
-            showToast('PDF siap! Tekan tombol biru "Kirim File PDF Langsung ke WhatsApp".', 'info');
           }
         } else {
           btnShareNativeNow.classList.add('hidden');
           if (desktopGuide) desktopGuide.classList.remove('hidden');
-          showToast('PDF terunduh! Ikuti 2 langkah untuk melampirkan file di WhatsApp.', 'success');
+          btnOpenWaDirect.classList.remove('bg-white', 'text-emerald-700', 'border', 'border-emerald-300', 'hover:bg-emerald-100');
+          btnOpenWaDirect.classList.add('bg-emerald-600', 'text-white', 'hover:bg-emerald-700');
         }
       } catch (err) {
         console.error(err);
-        showToast('Terjadi kendala saat membuat PDF. Silakan gunakan tombol Unduh PDF.', 'error');
-      } finally {
-        btn.disabled = false;
-        btnLabel.textContent = 'Buat Ulang PDF';
+        if (loadingPanel) loadingPanel.classList.add('hidden');
+        showToast('Terjadi kendala saat membuat PDF. Silakan coba lagi.', 'error');
       }
     }
 
@@ -983,34 +862,7 @@
     }
 
     /**
-     * PINDAH TAB ANTARA FORMULIR DAN PRATINJAU A4
-     */
-    function switchTab(tab) {
-      const formSection = document.getElementById('tab-form');
-      const previewSection = document.getElementById('tab-preview');
-      const btnForm = document.getElementById('nav-btn-form');
-      const btnPreview = document.getElementById('nav-btn-preview');
-
-      if (tab === 'preview') {
-        updatePrintPreview();
-        formSection.classList.add('hidden');
-        previewSection.classList.remove('hidden');
-
-        btnPreview.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-blue-700 shadow-xs transition';
-        btnForm.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        previewSection.classList.add('hidden');
-        formSection.classList.remove('hidden');
-
-        btnForm.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-blue-700 shadow-xs transition';
-        btnPreview.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    }
-
-    /**
-     * SINKRONISASI DATA KE PRATINJAU A4
+     * SINKRONISASI DATA KE LEMBAR A4
      */
     function updatePrintPreview() {
       const todayFormatted = getFormattedTodayIndonesia();
@@ -1177,7 +1029,7 @@
       localStorage.removeItem(STORAGE_KEY);
       updatePrintPreview();
       closeResetModal();
-      showToast('Seluruh isian formulir berhasil direset.', 'info');
+      showToast('Seluruh isian formulir berhasil dihapus.', 'info');
     }
 
     // Inisialisasi saat halaman dimuat
