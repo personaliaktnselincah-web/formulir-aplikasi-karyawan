@@ -220,14 +220,22 @@
           <!-- Panel Aksi Lanjutan jika Browser Memblokir Pembukaan Otomatis -->
           <div id="wa-ready-panel" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-300 space-y-3">
             <div class="text-xs text-emerald-950 font-semibold">
-              &#9989; File PDF <span id="wa-ready-filename" class="underline font-bold"></span> sudah siap!
+              &#9989; File PDF <span id="wa-ready-filename" class="underline font-bold"></span> sudah siap &amp; tersimpan di folder Download!
             </div>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <button type="button" id="btn-share-native-now" class="hidden flex-1 px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 transition">
-                Bagikan File PDF ke WA
+
+            <!-- Panduan Visual 2 Langkah untuk Desktop / Browser Tanpa Share File -->
+            <div id="wa-desktop-guide" class="hidden bg-white border border-emerald-200 rounded-lg p-3 text-[11px] text-slate-700 space-y-1.5">
+              <p class="font-bold text-slate-900">Langkah Melampirkan File di WhatsApp:</p>
+              <p>1. Klik tombol hijau <strong>Buka WhatsApp Admin Sekarang</strong> di bawah.</p>
+              <p>2. Di dalam chat WhatsApp, klik ikon <strong>Klip Kertas (&#128206;) / +</strong> &rarr; pilih <strong>Dokumen</strong> &rarr; pilih file <span id="wa-guide-filename" class="font-semibold text-blue-700"></span> di folder <strong>Download</strong>.</p>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <button type="button" id="btn-share-native-now" class="hidden w-full px-4 py-3 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 shadow-xs transition">
+                &#128228; Kirim File PDF Langsung ke WhatsApp (HP)
               </button>
               <a id="btn-open-wa-direct" href="#" target="_blank" rel="noopener noreferrer"
-                class="flex-1 text-center px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition">
+                class="w-full text-center px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition">
                 Buka WhatsApp Admin Sekarang &rarr;
               </a>
             </div>
@@ -840,6 +848,8 @@
       const rawWaInput = document.getElementById('wa-admin-number').value.trim();
       const readyPanel = document.getElementById('wa-ready-panel');
       const readyFilename = document.getElementById('wa-ready-filename');
+      const desktopGuide = document.getElementById('wa-desktop-guide');
+      const guideFilename = document.getElementById('wa-guide-filename');
       const btnShareNativeNow = document.getElementById('btn-share-native-now');
       const btnOpenWaDirect = document.getElementById('btn-open-wa-direct');
 
@@ -870,25 +880,28 @@
         document.body.removeChild(link);
 
         // Siapkan tautan langsung WhatsApp
-        const encodedText = encodeURIComponent(pesanWA + '\n\n(Silakan lampirkan file PDF yang baru saja terunduh)');
+        const encodedText = encodeURIComponent(pesanWA + '\n\n(File PDF terlampir dari folder Download)');
         const waUrl = normalizedWa
           ? `https://wa.me/${normalizedWa}?text=${encodedText}`
           : `https://api.whatsapp.com/send?text=${encodedText}`;
 
         // Tampilkan panel tombol klik langsung (menghindari pemblokiran popup & UserActivation browser)
         readyFilename.textContent = fileName;
+        if (guideFilename) guideFilename.textContent = fileName;
         btnOpenWaDirect.href = waUrl;
         readyPanel.classList.remove('hidden');
 
-        // Cek apakah perangkat mendukung Web Share File (umumnya Chrome/Safari di HP)
+        // Deteksi perangkat HP + dukungan Web Share File
+        const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
         let canShareFiles = false;
         try {
-          canShareFiles = !!(navigator.canShare && navigator.canShare({ files: [pdfFile] }));
+          canShareFiles = isMobileDevice && !!(navigator.canShare && navigator.canShare({ files: [pdfFile] }));
         } catch (e) {
           canShareFiles = false;
         }
 
         if (canShareFiles) {
+          if (desktopGuide) desktopGuide.classList.add('hidden');
           btnShareNativeNow.classList.remove('hidden');
           btnShareNativeNow.onclick = async () => {
             try {
@@ -904,7 +917,7 @@
             }
           };
 
-          // Coba panggil share langsung; jika ditolak browser karena delay async, tombol di atas tetap siap diklik
+          // Coba panggil share langsung; jika ditolak browser karena delay async, tombol biru di atas siap diklik
           try {
             await navigator.share({
               title: 'Formulir Aplikasi Karyawan',
@@ -917,11 +930,12 @@
             if (autoShareErr && autoShareErr.name === 'AbortError') {
               return;
             }
-            showToast('PDF terunduh! Klik tombol biru/hijau di bawah untuk mengirim ke WA.', 'info');
+            showToast('PDF siap! Tekan tombol biru "Kirim File PDF Langsung ke WhatsApp".', 'info');
           }
         } else {
           btnShareNativeNow.classList.add('hidden');
-          showToast('PDF berhasil terunduh! Klik tombol "Buka WhatsApp Admin Sekarang".', 'success');
+          if (desktopGuide) desktopGuide.classList.remove('hidden');
+          showToast('PDF terunduh! Ikuti 2 langkah untuk melampirkan file di WhatsApp.', 'success');
         }
       } catch (err) {
         console.error(err);
