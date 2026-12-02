@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulir Aplikasi Karyawan</title>
+  <!-- Tailwind CSS untuk antarmuka pengguna yang responsif -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- html2pdf.js untuk menghasilkan file PDF langsung di HP tanpa dialog print -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- Google Font Inter untuk tampilan aplikasi -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Gaya Lembar Kertas A4 untuk Pratinjau dan Cetak (Presisi 1 Halaman Penuh) */
+    .a4-sheet {
+      width: 210mm;
+      max-width: 210mm;
+      height: 296mm;
+      max-height: 296mm;
+      background: #ffffff;
+      color: #000000;
+      font-family: 'Calibri', 'Arial', sans-serif;
+      padding: 10mm 14mm;
+      box-sizing: border-box;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .doc-table td,
+    .doc-table th {
+      border: 1px solid #000000;
+      vertical-align: middle;
+    }
+
+    /* Konfigurasi Cetak / Simpan PDF A4 Presisi 1 Halaman */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+
+      html, body {
+        width: 210mm;
+        height: 296mm;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: hidden !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      #tab-preview {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+      }
+
+      .preview-scroll-wrapper {
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .a4-sheet {
+        width: 210mm !important;
+        height: 296mm !important;
+        max-height: 296mm !important;
+        margin: 0 !important;
+        padding: 10mm 14mm !important;
+        box-shadow: none !important;
+        border: none !important;
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Toast Notifikasi (Menggantikan alert()) -->
+  <div id="toast-container" class="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Modal Konfirmasi Reset (Menggantikan confirm()) -->
+  <div id="reset-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900">Reset Seluruh Formulir?</h3>
+      <p class="text-sm text-slate-600 mt-2">
+        Semua data yang sudah diisi akan dihapus. Tindakan ini tidak dapat dibatalkan.
+      </p>
+      <div class="mt-6 flex justify-end gap-3">
+        <button type="button" id="btn-cancel-reset" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+          Batal
+        </button>
+        <button type="button" id="btn-confirm-reset" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">
+          Ya, Hapus Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Navigasi Utama -->
+  <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-blue-600 text-white font-bold text-sm">
+            HR
+          </span>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+            Aplikasi Formulir Aplikasi Karyawan
+          </h1>
+        </div>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Tanggal Cetak Otomatis: <span id="badge-today-date" class="font-semibold text-slate-700">Jambi, 02 Desember 2026</span>
+        </p>
+      </div>
+
+      <!-- Navigasi Tab -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
+        <button type="button" id="nav-btn-form" onclick="switchTab('form')"
+          class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-blue-700 shadow-xs transition">
+          1. Isi Formulir
+        </button>
+        <button type="button" id="nav-btn-preview" onclick="switchTab('preview')"
+          class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+          2. Pratinjau &amp; Cetak A4
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: FORMULIR PENGISIAN PELAMAR                         -->
+    <!-- ========================================================= -->
+    <section id="tab-form" class="space-y-6">
+
+      <!-- Bilah Aksi Cepat -->
+      <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="text-xs sm:text-sm text-blue-900">
+          <span class="font-bold">Petunjuk:</span> Semua kolom teks otomatis diubah ke <span class="font-bold underline">HURUF CETAK</span>.
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="fillSampleData()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-blue-700 border border-blue-200 hover:bg-blue-100 transition">
+            Isi Data Contoh
+          </button>
+          <button type="button" onclick="downloadPDF()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">
+            Unduh PDF
+          </button>
+          <button type="button" onclick="openWhatsAppModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition flex items-center gap-1.5">
+            <span>Kirim PDF ke WA Admin</span>
+          </button>
+          <button type="button" onclick="openResetModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-rose-600 border border-rose-200 hover:bg-rose-50 transition">
+            Reset Form
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Kirim PDF ke WhatsApp Admin Pemberkasan -->
+      <div id="wa-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg">
+              WA
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Kirim PDF ke WA Admin Pemberkasan</h3>
+              <p class="text-xs text-slate-500">File PDF A4 akan otomatis dibuat dari data formulir Anda.</p>
+            </div>
+          </div>
+
+          <div class="space-y-3 mt-4">
+            <div>
+              <label for="wa-admin-number" class="block text-xs font-bold text-slate-700 mb-1">
+                Nomor WhatsApp Admin Pemberkasan (Opsional jika pakai Bagikan HP)
+              </label>
+              <input type="tel" id="wa-admin-number" placeholder="CONTOH: 081234567890"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" />
+              <p class="text-[11px] text-slate-500 mt-1">
+                Nomor admin tersimpan otomatis di browser HP agar pelamar berikutnya tinggal klik kirim.
+              </p>
+            </div>
+
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 space-y-1">
+              <p class="font-bold">Cara Kerja di HP Pelamar:</p>
+              <p>1. Sistem langsung membuat file PDF <strong>FORMULIR_KARYAWAN_[NAMA].pdf</strong>.</p>
+              <p>2. Jika HP mendukung fitur <em>Share File</em>, aplikasi WhatsApp langsung terbuka membawa lampiran PDF.</p>
+              <p>3. Jika tidak didukung browser, file PDF otomatis terunduh dan chat WA Admin terbuka untuk melampirkan file.</p>
+            </div>
+          </div>
+
+          <div class="mt-6 flex flex-col-reverse sm:flex-row justify-end gap-2.5">
+            <button type="button" onclick="closeWhatsAppModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+              Batal
+            </button>
+            <button type="button" id="btn-process-wa-pdf" onclick="generateAndSharePDFToWA()" class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition flex items-center justify-center gap-2">
+              <span id="wa-btn-label">Buat &amp; Kirim PDF Sekarang</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Posisi Yang Dilamar (Tanpa Input Upload Pas Photo) -->
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-5 sm:p-6">
+        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 mb-4 flex items-center gap-2">
+          <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 text-xs flex items-center justify-center font-bold">A</span>
+          Posisi Yang Dilamar
+        </h2>
+
+        <div class="space-y-4">
+          <div>
+            <label for="posisi" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              Posisi Yang Dilamar <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="posisi" data-uppercase="true" placeholder="CONTOH: STAFF ADMINISTRASI / OPERATOR PRODUKSI"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-semibold focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Bagian 1: DATA PRIBADI -->
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-5 sm:p-6">
+        <div class="border-b border-slate-100 pb-3 mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 text-xs flex items-center justify-center font-bold">1</span>
+            DATA PRIBADI <span class="text-xs font-medium italic text-slate-500">( Mohon di isi dengan huruf CETAK )</span>
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Nama Lengkap -->
+          <div class="md:col-span-2">
+            <label for="nama_lengkap" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
+            <input type="text" id="nama_lengkap" data-uppercase="true" placeholder="NAMA LENGKAP SESUAI KTP"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
+          </div>
+
+          <!-- Tempat, Tgl & Lahir -->
+          <div>
+            <label for="ttl" class="block text-xs font-bold text-slate-700 mb-1">Tempat, Tgl &amp; Lahir</label>
+            <input type="text" id="ttl" data-uppercase="true" placeholder="CONTOH: JAMBI, 17 AGUSTUS 1998"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
+          </div>
+
+          <!-- NIK (Ktp) -->
+          <div>
+            <label for="nik" class="block text-xs font-bold text-slate-700 mb-1">NIK (Ktp)</label>
+            <input type="text" id="nik" inputmode="numeric" maxlength="16" data-uppercase="true" placeholder="16 DIGIT NOMOR INDUK KEPENDUDUKAN"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
+          </div>
+
+          <!-- Jenis Kelamin -->
+          <div>
+            <label for="jenis_kelamin" class="block text-xs font-bold text-slate-700 mb-1">Jenis Kelamin</label>
+            <select id="jenis_kelamin"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+              <option value="">-- PILIH JENIS KELAMIN --</option>
+              <option value="LAKI-LAKI">LAKI-LAKI</option>
+              <option value="PEREMPUAN">PEREMPUAN</option>
+            </select>
+          </div>
+
+          <!-- Agama -->
+          <div>
+            <label for="agama" class="block text-xs font-bold text-slate-700 mb-1">Agama</label>
+            <select id="agama"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+              <option value="">-- PILIH AGAMA --</option>
+              <option value="ISLAM">ISLAM</option>
+              <option value="KRISTEN">KRISTEN</option>
+              <option value="KATOLIK">KATOLIK</option>
+              <option value="HINDU">HINDU</option>
+              <option value="BUDDHA">BUDDHA</option>
+              <option value="KONGHUCU">KONGHUCU</option>
+            </select>
+          </div>
+
+          <!-- Status Perkawinan -->
+          <div>
+            <label for="status_perkawinan" class="block text-xs font-bold text-slate-700 mb-1">Status Perkawinan</label>
+            <select id="status_perkawinan"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+              <option value="">-- PILIH STATUS --</option>
+              <option value="BELUM KAWIN">BELUM KAWIN</option>
+              <option value="KAWIN">KAWIN</option>
+              <option value="CERAI HIDUP">CERAI HIDUP</option>
+              <option value="CERAI MATI">CERAI MATI</option>
+            </select>
+          </div>
+
+          <!-- Jumlah Anak -->
+          <div>
+            <label for="jumlah_anak" class="block text-xs font-bold text-slate-700 mb-1">Jumlah anak (Otomatis ditambah kata "Orang")</label>
+            <div class="relative flex items-center">
+              <input type="number" id="jumlah_anak" min="0" max="20" value="0"
+                class="w-full px-3.5 py-2.5 pr-16 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
+              <span class="absolute right-3.5 text-xs font-bold text-slate-500 pointer-events-none">Orang</span>
+            </div>
+          </div>
+
+          <!-- Alamat Tinggal -->
+          <div class="md:col-span-2">
+            <label for="alamat_tinggal" class="block text-xs font-bold text-slate-700 mb-1">Alamat Tinggal</label>
+            <input type="text" id="alamat_tinggal" data-uppercase="true" placeholder="ALAMAT DOMISILI SAAT INI (JL, RT/RW, KELURAHAN, KECAMATAN, KOTA)"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
+          </div>
+
+          <!-- No Telephone -->
+          <div>
+            <label for="no_telp" class="block text-xs font-bold text-slate-700 mb-1">No Telephone</label>
+            <input type="tel" id="no_telp" data-uppercase="true" placeholder="CONTOH: 081234567890"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
+          </div>
+
+          <!-- No Rekening BCA -->
+          <div>
+            <label for="no_rek_bca" class="block text-xs font-bold text-slate-700 mb-1">No Rekening BCA</label>
+            <input type="text" id="no_rek_bca" data-uppercase="true" placeholder="NOMOR REKENING BCA PRIBADI"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
+          </div>
+
+          <!-- Alamat Keluarga -->
+          <div class="md:col-span-2">
+            <label for="alamat_keluarga" class="block text-xs font-bold text-slate-700 mb-1">Alamat Keluarga</label>
+            <input type="text" id="alamat_keluarga" data-uppercase="true" placeholder="ALAMAT KELUARGA / ORANG TUA"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
+          </div>
+
+          <!-- No Telp Keluarga (Serumah) -->
+          <div>
+            <label for="telp_keluarga_serumah" class="block text-xs font-bold text-slate-700 mb-1">No Telp Keluarga (Serumah)</label>
+            <input type="tel" id="telp_keluarga_serumah" data-uppercase="true" placeholder="NOMOR TELEPON KELUARGA SERUMAH"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
+          </div>
+
+          <!-- No Telp Keluarga (Tidak Serumah) -->
+          <div>
+            <label for="telp_keluarga_tidak_serumah" class="block text-xs font-bold text-slate-700 mb-1">No Telp Keluarga (Tidak Serumah)</label>
+            <input type="tel" id="telp_keluarga_tidak_serumah" data-uppercase="true" placeholder="NOMOR TELEPON KELUARGA TIDAK SERUMAH"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
+          </div>
+
+          <!-- Nama Penjamin -->
+          <div>
+            <label for="nama_penjamin" class="block text-xs font-bold text-slate-700 mb-1">Nama Penjamin</label>
+            <input type="text" id="nama_penjamin" data-uppercase="true" placeholder="NAMA LENGKAP PENJAMIN"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
+          </div>
+
+          <!-- Hubungan Dengan Penjamin -->
+          <div>
+            <label for="hubungan_penjamin" class="block text-xs font-bold text-slate-700 mb-1">Hubungan Dengan Penjamin</label>
+            <input type="text" id="hubungan_penjamin" data-uppercase="true" placeholder="CONTOH: ORANG TUA / SUAMI / ISTRI / SAUDARA"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol Bawah untuk Lanjut Pratinjau & Kirim WA -->
+      <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-2 pb-6">
+        <button type="button" onclick="switchTab('preview')"
+          class="w-full sm:w-auto px-6 py-3 rounded-xl text-sm font-bold bg-slate-800 text-white hover:bg-slate-900 shadow-sm transition">
+          Lihat Pratinjau Dokumen A4 &rarr;
+        </button>
+        <button type="button" onclick="openWhatsAppModal()"
+          class="w-full sm:w-auto px-6 py-3.5 rounded-xl text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">
+          Selesai &amp; Kirim PDF ke WA Admin
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: PRATINJAU & CETAK A4 PRESISI                       -->
+    <!-- ========================================================= -->
+    <section id="tab-preview" class="hidden space-y-4">
+
+      <!-- Bilah Kontrol Pratinjau -->
+      <div class="no-print bg-white border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-xs">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">Pratinjau Cetak Kertas A4</h2>
+          <p class="text-xs text-slate-500">Pastikan seluruh data sudah benar sebelum mencetak atau menyimpan sebagai PDF.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="switchTab('form')"
+            class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            &larr; Kembali Edit
+          </button>
+          <button type="button" onclick="downloadPDF()"
+            class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">
+            Unduh PDF
+          </button>
+          <button type="button" onclick="openWhatsAppModal()"
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs transition">
+            Kirim PDF ke WA Admin
+          </button>
+          <button type="button" onclick="printDocument()"
+            class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900 transition">
+            Cetak Printer
+          </button>
+        </div>
+      </div>
+
+      <!-- Wrapper Scroll Horizontal di Layar Kecil agar Lembar A4 Tidak Terpotong -->
+      <div class="preview-scroll-wrapper overflow-x-auto pb-6">
+        <div id="a4-document-target" class="a4-sheet shadow-lg border border-slate-300">
+
+          <!-- HEADER ATAS -->
+          <div style="display: flex; justify-content: space-between; align-items: stretch; margin-bottom: 10px;">
+            <!-- Sisi Kiri: Judul rata tengah + Posisi Yang Dilamar dengan garis putus-putus -->
+            <div style="flex: 1; padding-right: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+              <div style="text-align: center; padding-top: 2px;">
+                <span style="font-family: 'Arial Black', Gadget, sans-serif; font-size: 16pt; font-weight: 900; text-decoration: underline; text-underline-offset: 3px; letter-spacing: 0.3px;">
+                  FORMULIR APLIKASI KARYAWAN
+                </span>
+              </div>
+
+              <div style="margin-top: 14px;">
+                <div style="margin-bottom: 8px;">
+                  <span style="font-size: 10.5pt; font-weight: bold; text-decoration: underline; text-underline-offset: 2px;">
+                    Posisi Yang Dilamar
+                  </span>
+                </div>
+                <div id="print-posisi" style="border-bottom: 1.5px dashed #000000; min-height: 18px; padding-bottom: 2px; font-weight: bold; font-size: 10pt; letter-spacing: 0.4px; text-transform: uppercase;">
+                  &nbsp;
+                </div>
+              </div>
+            </div>
+
+            <!-- Sisi Kanan Atas: 1 Kotak Kosong Pas Photo 4X6 (32mm x 44mm) untuk tempel manual -->
+            <div style="flex-shrink: 0;">
+              <div id="print-photo-box" style="width: 32mm; height: 44mm; border: 1.5px solid #000000; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 9pt; font-style: italic; overflow: hidden;">
+                Pas Photo 4X6
+              </div>
+            </div>
+          </div>
+
+          <!-- BAGIAN 1: JUDUL -->
+          <div style="font-size: 10pt; margin-top: 4px; margin-bottom: 4px;">
+            <span style="font-weight: bold;">1.&nbsp;&nbsp;DATA PRIBADI</span>&nbsp;&nbsp;&nbsp;<span style="font-weight: bold; font-style: italic; font-size: 9pt;">( Mohon di isi dengan huruf CETAK )</span>
+          </div>
+
+          <!-- TABEL 1: DATA PRIBADI -->
+          <div style="margin-left: 14px; width: calc(100% - 14px); margin-bottom: 8px;">
+            <table class="doc-table" style="font-size: 9pt; border: 1px solid #000000;">
+              <tbody>
+                <tr>
+                  <td style="width: 34%; padding: 2.5px 6px; font-weight: bold; font-style: italic;">Nama Lengkap</td>
+                  <td style="width: 16px; padding: 2.5px 2px; font-weight: bold; text-align: center;">:</td>
+                  <td id="print-nama_lengkap" style="padding: 2.5px 6px; font-weight: bold; text-transform: uppercase;"></td>
+                </tr>
+                <tr>
+                  <td style="width: 34%; padding: 2.5px 6px; font-weight: bold; font-style: italic;">Tempat, Tgl &amp; Lahir</td>
+                  <td style="width: 16px; padding: 2.5px 2px; font-weight: bold; text-align: center;">:</td>
+                  <td id="print-ttl" style="padding: 2.5px 6px; font-weight: bold; text-transform: uppercase;"></td>
+                </tr>
+                <tr>
+                  <td style="width: 34%; padding: 2.5px 6px; font-weight: bold; font-style: italic;">NIK (Ktp)</td>
+                  <td style="width: 16px; padding: 2.5px 2px; font-weight: bold; text-align: center;">:</td>
+                  <td id="print-nik" style="padding: 2.5px 6px; font-weight: bold; text-transform: uppercase;"></td>
+                </tr>
+                <tr>
+                  <td style="width: 34%; padding: 2.5px 6px; font-weight: bold; font-style: italic;">Jenis Kelamin</td>
+                  <td style="width: 16px; padding: 2.5px 2px; font-weight: bold; text-align: center;">:</td>
+                  <td id="print-jenis_kelamin" style="padding: 2.5px 6px; font-weight: bold; text-transform: uppercase;"></td>
+                </tr>
+                <tr>
+                  <td style="width: 34%; padding: 2.5px 6px; font-weight: bold; font-style: italic;">Agama</td>
+                  <td style="width: 16px; padding: 2.5px 2px; font-weight: bold; text-align: center;">:</td>
+                  <td id="print-agama" style="padding: 2.5px 6px; font-weight: bold; text-transform: uppercase;"></td>
+                </tr>
+                <tr>
+                  <td style="width: 34%; padding: 2.5px 6px; font-weight: bold; font-style: italic;">Status Perkawinan</td>
+                  <td style="width: 16px; padding: 2.5px 2px; font-weight: bold; text-align: center;">:</td>
+                  <td style="padding: 2.5px 6px;">
+                    <div style="display: flex; align-items: center;">
+                      <span id="print-status_perkawinan" style="width: 50%; display: inline-block; font-weight: bold; text-transform: uppercase;"></span>
+                      <span style="width: 50%; display: inline-block;">
+                        <span style="font-weight: bold; font-style: italic;">Jumlah anak :</span>
+                        <span id="print-jumlah_anak" style="margin-left: 4px; font-weight: bold;">0 Orang</span>
+                      </span>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="width: 34%; padding: 2.5px 6px; font-weight: bold; font-style: italic;">Alamat Tinggal</td>
+                  <td style="width: 16px; padding: 2.5px 2px; font-weight: bold; text-align: center;">:</td>
+                  <td id="print-alamat_tinggal" style="padding: 2.5px 6px; font-weight: bold; text-transform: uppercase;"></td>
+                </tr>
+                <tr>
+                  <td style="width: 34%; padding: 2.5px 6px; font-weight: bold; font-style: italic;">No Telephone</td>
+                  <td style="width: 16px; padding: 2.5px 2px; font-weight: bold; text-align: center;">:</td>
+                  <td id="print-no_telp" style="padding: 2.5px 6px; font-weight: bold; text-transform: uppercase;"></td>
+                </tr>
+                <tr>
+                  <td style="width: 34%; padding: 2.5px 6px; font-weight: bold; font-style: italic;">Alamat Keluarga</td>
+                  <td style="width: 16px; padding: 2.5px 2px; font-weight: bold; text-align: center;">:</td>
+                  <td id="print-alamat_keluarga" style="padding: 2.5px 6px; font-weight: bold; text-transform: uppercase;"></td>
+                </tr>
+                <tr>
+                  <td style="width: 34%; padding: 2.5px 6px; font-weight: bold; font-style: italic;">No Telp Keluarga (Serumah)</td>
+                  <td style="width: 16px; padding: 2.5px 2px; font-weight: bold; text-align: center;">:</td>
+                  <td id="print-telp_keluarga_serumah" style="padding: 2.5px 6px; font-weight: bold; text-transform: uppercase;"></td>
+                </tr>
+                <tr>
+                  <td style="width: 34%; padding: 2.5px 6px; font-weight: bold; font-style: italic;">No Telp Keluarga (Tidak Serumah)</td>
+                  <td style="width: 16px; padding: 2.5px 2px; font-weight: bold; text-align: center;">:</td>
+                  <td id="print-telp_keluarga_tidak_serumah" style="padding: 2.5px 6px; font-weight: bold; text-transform: uppercase;"></td>
+                </tr>
+                <tr>
+                  <td style="width: 34%; padding: 2.5px 6px; font-weight: bold; font-style: italic;">Nama Penjamin</td>
+                  <td style="width: 16px; padding: 2.5px 2px; font-weight: bold; text-align: center;">:</td>
+                  <td id="print-nama_penjamin" style="padding: 2.5px 6px; font-weight: bold; text-transform: uppercase;"></td>
+                </tr>
+                <tr>
+                  <td style="width: 34%; padding: 2.5px 6px; font-weight: bold; font-style: italic;">Hubungan Dengan Penjamin</td>
+                  <td style="width: 16px; padding: 2.5px 2px; font-weight: bold; text-align: center;">:</td>
+                  <td id="print-hubungan_penjamin" style="padding: 2.5px 6px; font-weight: bold; text-transform: uppercase;"></td>
+                </tr>
+                <tr>
+                  <td style="width: 34%; padding: 2.5px 6px; font-weight: bold; font-style: italic;">No Rekening BCA</td>
+                  <td style="width: 16px; padding: 2.5px 2px; font-weight: bold; text-align: center;">:</td>
+                  <td id="print-no_rek_bca" style="padding: 2.5px 6px; font-weight: bold; text-transform: uppercase;"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- BAGIAN 2: JUDUL -->
+          <div style="font-size: 10pt; margin-top: 6px; margin-bottom: 4px;">
+            <span style="font-weight: bold;">2.&nbsp;&nbsp;SYARAT KELENGKAPAN LAMARAN KERJA</span>&nbsp;&nbsp;&nbsp;<span style="font-weight: bold; font-style: italic; font-size: 9pt;">( Di Isi Oleh Personalia )</span>
+          </div>
+
+          <!-- TABEL 2: SYARAT KELENGKAPAN LAMARAN KERJA (SEJAJAR TABEL 1) -->
+          <div style="margin-left: 14px; width: calc(100% - 14px); margin-bottom: 10px;">
+            <table class="doc-table" style="font-size: 9pt; border: 1px solid #000000;">
+              <thead>
+                <tr style="font-weight: bold; text-align: center;">
+                  <th style="width: 24%; padding: 3.5px 5px; text-align: center;">DOKUMEN</th>
+                  <th style="width: 16%; padding: 3.5px 5px; text-align: center;">ADA &#9745;</th>
+                  <th style="width: 16%; padding: 3.5px 5px; text-align: center;">TIDAK &#9746;</th>
+                  <th style="width: 26%; padding: 3.5px 5px; text-align: center;">KETERANGAN</th>
+                  <th style="width: 18%; padding: 2.5px 4px; text-align: center; line-height: 1.15;">TTD<br>PERSONALIA</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="padding: 2.5px 6px; font-weight: bold; font-style: italic;">Surat Lamaran</td>
+                  <td style="padding: 2.5px 6px;"></td>
+                  <td style="padding: 2.5px 6px;"></td>
+                  <td style="padding: 2.5px 6px;"></td>
+                  <td rowspan="8" style="padding: 4px; vertical-align: bottom; text-align: center;"></td>
+                </tr>
+                <tr>
+                  <td style="padding: 2.5px 6px; font-weight: bold; font-style: italic;">Pas Photo 4x6</td>
+                  <td style="padding: 2.5px 6px;"></td>
+                  <td style="padding: 2.5px 6px;"></td>
+                  <td style="padding: 2.5px 6px;"></td>
+                </tr>
+                <tr>
+                  <td style="padding: 2.5px 6px; font-weight: bold; font-style: italic;">KTP</td>
+                  <td style="padding: 2.5px 6px;"></td>
+                  <td style="padding: 2.5px 6px;"></td>
+                  <td style="padding: 2.5px 6px;"></td>
+                </tr>
+                <tr>
+                  <td style="padding: 2.5px 6px; font-weight: bold; font-style: italic;">SKCK</td>
+                  <td style="padding: 2.5px 6px;"></td>
+                  <td style="padding: 2.5px 6px;"></td>
+                  <td style="padding: 2.5px 6px;"></td>
+                </tr>
+                <tr>
+                  <td style="padding: 2.5px 6px; font-weight: bold; font-style: italic;">SIM [&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;]</td>
+                  <td style="padding: 2.5px 6px;"></td>
+                  <td style="padding: 2.5px 6px;"></td>
+                  <td style="padding: 2.5px 6px;"></td>
+                </tr>
+                <tr>
+                  <td style="padding: 2.5px 6px; font-weight: bold; font-style: italic;">KK</td>
+                  <td style="padding: 2.5px 6px;"></td>
+                  <td style="padding: 2.5px 6px;"></td>
+                  <td style="padding: 2.5px 6px;"></td>
+                </tr>
+                <tr>
+                  <td style="padding: 2.5px 6px; font-weight: bold; font-style: italic;">Surat Domisili</td>
+                  <td style="padding: 2.5px 6px;"></td>
+                  <td style="padding: 2.5px 6px;"></td>
+                  <td style="padding: 2.5px 6px;"></td>
+                </tr>
+                <tr>
+                  <td style="padding: 2.5px 6px; font-weight: bold; font-style: italic;">DLL.</td>
+                  <td style="padding: 2.5px 6px;"></td>
+                  <td style="padding: 2.5px 6px;"></td>
+                  <td style="padding: 2.5px 6px;"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- KLAUSUL PERNYATAAN -->
+          <div style="margin-left: 14px; width: calc(100% - 14px); font-size: 9pt; line-height: 1.35; text-align: justify; margin-bottom: 10px;">
+            Formulir ini saya isi dengan sebenar-benarnya dan dokumen yang saya lampirkan sesuai dengan data keasliannya. Apabila dikemudian hari terdapat data yang tidak benar dikarenakan oleh kesengajaan diri saya, maka saya bersedia dikeluarkan dari perusahaan ini tanpa syarat apapun.
+          </div>
+
+          <!-- TANDA TANGAN BASAH DI SEBELAH KIRI (SEJAJAR TABEL) -->
+          <div style="margin-left: 14px; text-align: left; margin-top: 4px;">
+            <div style="display: inline-block; min-width: 220px; text-align: left; font-size: 9.5pt;">
+              <div id="print-tanggal-otomatis">Jambi, 02 Desember 2026</div>
+              <div style="margin-top: 2px;">Hormat Saya</div>
+
+              <!-- Ruang Kosong 46px untuk Tanda Tangan Basah -->
+              <div style="height: 46px;"></div>
+
+              <!-- Nama Lengkap Pelamar atau Garis Tanda Tangan Bersih -->
+              <div id="print-nama-ttd" style="font-weight: bold; text-transform: uppercase;">
+                ( ................................. )
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Daftar seluruh ID kolom input pada formulir
+    const FIELD_IDS = [
+      'posisi',
+      'nama_lengkap',
+      'ttl',
+      'nik',
+      'jenis_kelamin',
+      'agama',
+      'status_perkawinan',
+      'jumlah_anak',
+      'alamat_tinggal',
+      'no_telp',
+      'alamat_keluarga',
+      'telp_keluarga_serumah',
+      'telp_keluarga_tidak_serumah',
+      'nama_penjamin',
+      'hubungan_penjamin',
+      'no_rek_bca'
+    ];
+
+    const STORAGE_KEY = 'formulir_aplikasi_karyawan_data_v1';
+    const WA_ADMIN_STORAGE_KEY = 'formulir_aplikasi_karyawan_wa_admin_v1';
+
+    /**
+     * NORMALISASI NOMOR WHATSAPP INDONESIA (08xxx -> 628xxx)
+     */
+    function normalizePhoneNumberWA(raw) {
+      if (!raw) return '';
+      let digits = raw.replace(/\D/g, '');
+      if (digits.startsWith('0')) {
+        digits = '62' + digits.slice(1);
+      } else if (digits.startsWith('8')) {
+        digits = '62' + digits;
+      }
+      return digits;
+    }
+
+    /**
+     * MODAL KIRIM PDF KE WHATSAPP ADMIN
+     */
+    function openWhatsAppModal() {
+      const nama = document.getElementById('nama_lengkap').value.trim();
+      const posisi = document.getElementById('posisi').value.trim();
+
+      if (!posisi || !nama) {
+        showToast('Mohon isi minimal Posisi Yang Dilamar dan Nama Lengkap terlebih dahulu.', 'error');
+        if (!posisi) document.getElementById('posisi').focus();
+        else document.getElementById('nama_lengkap').focus();
+        return;
+      }
+
+      const savedWa = localStorage.getItem(WA_ADMIN_STORAGE_KEY) || '';
+      const waInput = document.getElementById('wa-admin-number');
+      if (waInput && !waInput.value && savedWa) {
+        waInput.value = savedWa;
+      }
+
+      const modal = document.getElementById('wa-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeWhatsAppModal() {
+      const modal = document.getElementById('wa-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /**
+     * MEMBUAT BLOB FILE PDF DARI LEMBAR A4 (BEBAS OFFSET & POTONGAN KIRI/KANAN)
+     */
+    async function createA4PdfBlob() {
+      updatePrintPreview();
+
+      const sourceElement = document.getElementById('a4-document-target');
+
+      // Buat kontainer terisolasi di koordinat (0,0) agar tidak tergeser margin:auto atau scroll layar
+      const sandbox = document.createElement('div');
+      sandbox.style.position = 'fixed';
+      sandbox.style.left = '0';
+      sandbox.style.top = '0';
+      sandbox.style.width = '210mm';
+      sandbox.style.height = '296mm';
+      sandbox.style.margin = '0';
+      sandbox.style.padding = '0';
+      sandbox.style.background = '#ffffff';
+      sandbox.style.zIndex = '-9999';
+      sandbox.style.opacity = '0.01';
+      sandbox.style.pointerEvents = 'none';
+      sandbox.style.overflow = 'hidden';
+
+      const clonedSheet = sourceElement.cloneNode(true);
+      clonedSheet.style.margin = '0';
+      clonedSheet.style.border = 'none';
+      clonedSheet.style.boxShadow = 'none';
+      clonedSheet.style.width = '210mm';
+      clonedSheet.style.height = '296mm';
+
+      sandbox.appendChild(clonedSheet);
+      document.body.appendChild(sandbox);
+
+      const rect = clonedSheet.getBoundingClientRect();
+
+      const opt = {
+        margin: 0,
+        filename: getPdfFileName(),
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          letterRendering: true,
+          x: 0,
+          y: 0,
+          scrollX: 0,
+          scrollY: 0,
+          width: Math.round(rect.width),
+          height: Math.round(rect.height),
+          windowWidth: Math.round(rect.width),
+          windowHeight: Math.round(rect.height)
+        },
+        jsPDF: {
+          unit: 'mm',
+          format: 'a4',
+          orientation: 'portrait'
+        }
+      };
+
+      try {
+        const pdfBlob = await html2pdf().set(opt).from(clonedSheet).outputPdf('blob');
+        return pdfBlob;
+      } finally {
+        document.body.removeChild(sandbox);
+      }
+    }
+
+    /**
+     * NAMA FILE PDF BERDASARKAN NAMA PELAMAR
+     */
+    function getPdfFileName() {
+      const nama = (document.getElementById('nama_lengkap').value || 'PELAMAR')
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z0-9]+/g, '_');
+      return `FORMULIR_KARYAWAN_${nama}.pdf`;
+    }
+
+    /**
+     * UNDUH PDF LANGSUNG KE PERANGKAT
+     */
+    async function downloadPDF() {
+      try {
+        showToast('Sedang menyiapkan file PDF A4...', 'info');
+        const blob = await createA4PdfBlob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = getPdfFileName();
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('File PDF A4 berhasil diunduh.', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal membuat file PDF. Silakan coba lagi.', 'error');
+      }
+    }
+
+    /**
+     * BUAT PDF DAN BAGIKAN LANGSUNG KE WHATSAPP ADMIN PEMBERKASAN
+     */
+    async function generateAndSharePDFToWA() {
+      const btn = document.getElementById('btn-process-wa-pdf');
+      const btnLabel = document.getElementById('wa-btn-label');
+      const rawWaInput = document.getElementById('wa-admin-number').value.trim();
+
+      if (rawWaInput) {
+        localStorage.setItem(WA_ADMIN_STORAGE_KEY, rawWaInput);
+      }
+
+      const normalizedWa = normalizePhoneNumberWA(rawWaInput);
+      const nama = document.getElementById('nama_lengkap').value.trim().toUpperCase();
+      const posisi = document.getElementById('posisi').value.trim().toUpperCase();
+      const fileName = getPdfFileName();
+
+      btn.disabled = true;
+      btnLabel.textContent = 'Memproses PDF A4...';
+
+      try {
+        const pdfBlob = await createA4PdfBlob();
+        const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+        const pesanWA = `Halo Admin Pemberkasan, berikut saya lampirkan Formulir Aplikasi Karyawan (PDF):\n\n*Nama:* ${nama}\n*Posisi Dilamar:* ${posisi}\n\nTerima kasih.`;
+
+        // 1. Prioritaskan Web Share API dengan lampiran file PDF asli di HP
+        if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+          closeWhatsAppModal();
+          await navigator.share({
+            title: 'Formulir Aplikasi Karyawan',
+            text: pesanWA,
+            files: [pdfFile]
+          });
+          showToast('Silakan pilih kontak WhatsApp Admin Pemberkasan.', 'success');
+          return;
+        }
+
+        // 2. Fallback: Unduh PDF otomatis lalu buka chat WhatsApp Admin
+        const url = URL.createObjectURL(pdfBlob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        closeWhatsAppModal();
+
+        const encodedText = encodeURIComponent(pesanWA + '\n\n(File PDF sudah terunduh di HP, silakan lampirkan dokumen PDF-nya)');
+        const waUrl = normalizedWa
+          ? `https://wa.me/${normalizedWa}?text=${encodedText}`
+          : `https://api.whatsapp.com/send?text=${encodedText}`;
+
+        showToast('PDF terunduh! Membuka WhatsApp untuk melampirkan file...', 'success');
+        setTimeout(() => {
+          window.open(waUrl, '_blank');
+        }, 600);
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          showToast('Pengiriman dibatalkan.', 'info');
+        } else {
+          console.error(err);
+          showToast('Terjadi kendala saat membuat PDF. Silakan gunakan tombol Unduh PDF.', 'error');
+        }
+      } finally {
+        btn.disabled = false;
+        btnLabel.textContent = 'Buat & Kirim PDF Sekarang';
+      }
+    }
+
+    /**
+     * TANGGAL OTOMATIS HARI INI DALAM BAHASA INDONESIA (HURUF NORMAL)
+     */
+    function getFormattedTodayIndonesia() {
+      const bulanIndo = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const now = new Date();
+      const tanggal = String(now.getDate()).padStart(2, '0');
+      const bulan = bulanIndo[now.getMonth()];
+      const tahun = now.getFullYear();
+      return `Jambi, ${tanggal} ${bulan} ${tahun}`;
+    }
+
+    /**
+     * NOTIFIKASI TOAST
+     */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-800 text-white'
+      };
+      toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium pointer-events-auto transition-all duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    /**
+     * PINDAH TAB ANTARA FORMULIR DAN PRATINJAU A4
+     */
+    function switchTab(tab) {
+      const formSection = document.getElementById('tab-form');
+      const previewSection = document.getElementById('tab-preview');
+      const btnForm = document.getElementById('nav-btn-form');
+      const btnPreview = document.getElementById('nav-btn-preview');
+
+      if (tab === 'preview') {
+        updatePrintPreview();
+        formSection.classList.add('hidden');
+        previewSection.classList.remove('hidden');
+
+        btnPreview.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-blue-700 shadow-xs transition';
+        btnForm.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        previewSection.classList.add('hidden');
+        formSection.classList.remove('hidden');
+
+        btnForm.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-blue-700 shadow-xs transition';
+        btnPreview.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    /**
+     * SINKRONISASI DATA KE PRATINJAU A4
+     */
+    function updatePrintPreview() {
+      const todayFormatted = getFormattedTodayIndonesia();
+      const printTanggalEl = document.getElementById('print-tanggal-otomatis');
+      const badgeTanggalEl = document.getElementById('badge-today-date');
+
+      if (printTanggalEl) printTanggalEl.textContent = todayFormatted;
+      if (badgeTanggalEl) badgeTanggalEl.textContent = todayFormatted;
+
+      FIELD_IDS.forEach((id) => {
+        const inputEl = document.getElementById(id);
+        const printEl = document.getElementById(`print-${id}`);
+        if (!inputEl || !printEl) return;
+
+        if (id === 'jumlah_anak') {
+          const val = inputEl.value !== '' ? parseInt(inputEl.value, 10) : 0;
+          const safeVal = isNaN(val) || val < 0 ? 0 : val;
+          printEl.textContent = `${safeVal} Orang`;
+        } else if (id === 'posisi') {
+          const val = inputEl.value.trim().toUpperCase();
+          printEl.innerHTML = val ? val : '&nbsp;';
+        } else {
+          printEl.textContent = inputEl.value.trim().toUpperCase();
+        }
+      });
+
+      const namaLengkap = document.getElementById('nama_lengkap').value.trim().toUpperCase();
+      const namaTtdEl = document.getElementById('print-nama-ttd');
+      if (namaTtdEl) {
+        namaTtdEl.textContent = namaLengkap ? `( ${namaLengkap} )` : '( ................................. )';
+      }
+    }
+
+    /**
+     * SIMPAN & MUAT DATA DARI LOCALSTORAGE
+     */
+    function saveFormToStorage() {
+      try {
+        const data = {};
+        FIELD_IDS.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) data[id] = el.value;
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (err) {
+        console.warn('Gagal menyimpan ke localStorage:', err);
+      }
+    }
+
+    function loadFormFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        FIELD_IDS.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && data[id] !== undefined) {
+            el.value = data[id];
+          }
+        });
+      } catch (err) {
+        console.warn('Gagal memuat data tersimpan:', err);
+      }
+    }
+
+    /**
+     * PENANGANAN INPUT HURUF CETAK OTOMATIS & VALIDASI ANGKA
+     */
+    function bindInputListeners() {
+      document.querySelectorAll('[data-uppercase="true"]').forEach((input) => {
+        input.addEventListener('input', function () {
+          const start = this.selectionStart;
+          const end = this.selectionEnd;
+          this.value = this.value.toUpperCase();
+          if (typeof start === 'number' && typeof end === 'number') {
+            this.setSelectionRange(start, end);
+          }
+        });
+      });
+
+      const nikInput = document.getElementById('nik');
+      if (nikInput) {
+        nikInput.addEventListener('input', function () {
+          this.value = this.value.replace(/\D/g, '').slice(0, 16);
+        });
+      }
+
+      FIELD_IDS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          saveFormToStorage();
+          updatePrintPreview();
+        });
+        el.addEventListener('change', () => {
+          saveFormToStorage();
+          updatePrintPreview();
+        });
+      });
+    }
+
+    /**
+     * CETAK PRINTER LANGSUNG
+     */
+    function printDocument() {
+      updatePrintPreview();
+      window.print();
+    }
+
+    /**
+     * ISI DATA CONTOH
+     */
+    function fillSampleData() {
+      const sample = {
+        posisi: 'STAFF ADMINISTRASI UMUM',
+        nama_lengkap: 'BUDI SANTOSO',
+        ttl: 'JAMBI, 14 MEI 1998',
+        nik: '1571011405980002',
+        jenis_kelamin: 'LAKI-LAKI',
+        agama: 'ISLAM',
+        status_perkawinan: 'KAWIN',
+        jumlah_anak: '1',
+        alamat_tinggal: 'JL. KOLONEL ABUNJANI NO. 45 RT. 12 KEL. SIPIN KEC. TELANAIPURA, KOTA JAMBI',
+        no_telp: '081274889910',
+        alamat_keluarga: 'JL. KOLONEL ABUNJANI NO. 45 RT. 12 KEL. SIPIN KEC. TELANAIPURA, KOTA JAMBI',
+        telp_keluarga_serumah: '081366778899',
+        telp_keluarga_tidak_serumah: '085266112233',
+        nama_penjamin: 'HENDRA WIJAYA',
+        hubungan_penjamin: 'AYAH KANDUNG',
+        no_rek_bca: '1190458821'
+      };
+
+      Object.keys(sample).forEach((key) => {
+        const el = document.getElementById(key);
+        if (el) el.value = sample[key];
+      });
+
+      saveFormToStorage();
+      updatePrintPreview();
+      showToast('Data contoh berhasil diisi.', 'success');
+    }
+
+    /**
+     * MODAL KONFIRMASI RESET FORMULIR
+     */
+    function openResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetForm() {
+      FIELD_IDS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.value = id === 'jumlah_anak' ? '0' : '';
+      });
+      localStorage.removeItem(STORAGE_KEY);
+      updatePrintPreview();
+      closeResetModal();
+      showToast('Seluruh isian formulir berhasil direset.', 'info');
+    }
+
+    // Inisialisasi saat halaman dimuat
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFormFromStorage();
+      bindInputListeners();
+      updatePrintPreview();
+
+      document.getElementById('btn-cancel-reset').addEventListener('click', closeResetModal);
+      document.getElementById('btn-confirm-reset').addEventListener('click', confirmResetForm);
+    });
+  </script>
+</body>
+</html>
