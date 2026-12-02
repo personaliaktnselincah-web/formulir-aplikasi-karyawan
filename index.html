@@ -216,6 +216,22 @@
               <span id="wa-btn-label">Buat &amp; Kirim PDF Sekarang</span>
             </button>
           </div>
+
+          <!-- Panel Aksi Lanjutan jika Browser Memblokir Pembukaan Otomatis -->
+          <div id="wa-ready-panel" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-300 space-y-3">
+            <div class="text-xs text-emerald-950 font-semibold">
+              &#9989; File PDF <span id="wa-ready-filename" class="underline font-bold"></span> sudah siap!
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <button type="button" id="btn-share-native-now" class="hidden flex-1 px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 transition">
+                Bagikan File PDF ke WA
+              </button>
+              <a id="btn-open-wa-direct" href="#" target="_blank" rel="noopener noreferrer"
+                class="flex-1 text-center px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition">
+                Buka WhatsApp Admin Sekarang &rarr;
+              </a>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -700,6 +716,10 @@
         waInput.value = savedWa;
       }
 
+      // Reset panel hasil setiap kali modal dibuka
+      const readyPanel = document.getElementById('wa-ready-panel');
+      if (readyPanel) readyPanel.classList.add('hidden');
+
       const modal = document.getElementById('wa-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -818,6 +838,10 @@
       const btn = document.getElementById('btn-process-wa-pdf');
       const btnLabel = document.getElementById('wa-btn-label');
       const rawWaInput = document.getElementById('wa-admin-number').value.trim();
+      const readyPanel = document.getElementById('wa-ready-panel');
+      const readyFilename = document.getElementById('wa-ready-filename');
+      const btnShareNativeNow = document.getElementById('btn-share-native-now');
+      const btnOpenWaDirect = document.getElementById('btn-open-wa-direct');
 
       if (rawWaInput) {
         localStorage.setItem(WA_ADMIN_STORAGE_KEY, rawWaInput);
@@ -836,19 +860,7 @@
         const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
         const pesanWA = `Halo Admin Pemberkasan, berikut saya lampirkan Formulir Aplikasi Karyawan (PDF):\n\n*Nama:* ${nama}\n*Posisi Dilamar:* ${posisi}\n\nTerima kasih.`;
 
-        // 1. Prioritaskan Web Share API dengan lampiran file PDF asli di HP
-        if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-          closeWhatsAppModal();
-          await navigator.share({
-            title: 'Formulir Aplikasi Karyawan',
-            text: pesanWA,
-            files: [pdfFile]
-          });
-          showToast('Silakan pilih kontak WhatsApp Admin Pemberkasan.', 'success');
-          return;
-        }
-
-        // 2. Fallback: Unduh PDF otomatis lalu buka chat WhatsApp Admin
+        // Selalu unduh file PDF ke HP/komputer agar pelamar punya salinan dokumennya
         const url = URL.createObjectURL(pdfBlob);
         const link = document.createElement('a');
         link.href = url;
@@ -856,29 +868,67 @@
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        URL.revokeObjectURL(url);
 
-        closeWhatsAppModal();
-
-        const encodedText = encodeURIComponent(pesanWA + '\n\n(File PDF sudah terunduh di HP, silakan lampirkan dokumen PDF-nya)');
+        // Siapkan tautan langsung WhatsApp
+        const encodedText = encodeURIComponent(pesanWA + '\n\n(Silakan lampirkan file PDF yang baru saja terunduh)');
         const waUrl = normalizedWa
           ? `https://wa.me/${normalizedWa}?text=${encodedText}`
           : `https://api.whatsapp.com/send?text=${encodedText}`;
 
-        showToast('PDF terunduh! Membuka WhatsApp untuk melampirkan file...', 'success');
-        setTimeout(() => {
-          window.open(waUrl, '_blank');
-        }, 600);
-      } catch (err) {
-        if (err && err.name === 'AbortError') {
-          showToast('Pengiriman dibatalkan.', 'info');
-        } else {
-          console.error(err);
-          showToast('Terjadi kendala saat membuat PDF. Silakan gunakan tombol Unduh PDF.', 'error');
+        // Tampilkan panel tombol klik langsung (menghindari pemblokiran popup & UserActivation browser)
+        readyFilename.textContent = fileName;
+        btnOpenWaDirect.href = waUrl;
+        readyPanel.classList.remove('hidden');
+
+        // Cek apakah perangkat mendukung Web Share File (umumnya Chrome/Safari di HP)
+        let canShareFiles = false;
+        try {
+          canShareFiles = !!(navigator.canShare && navigator.canShare({ files: [pdfFile] }));
+        } catch (e) {
+          canShareFiles = false;
         }
+
+        if (canShareFiles) {
+          btnShareNativeNow.classList.remove('hidden');
+          btnShareNativeNow.onclick = async () => {
+            try {
+              await navigator.share({
+                title: 'Formulir Aplikasi Karyawan',
+                text: pesanWA,
+                files: [pdfFile]
+              });
+            } catch (shareErr) {
+              if (shareErr && shareErr.name !== 'AbortError') {
+                window.open(waUrl, '_blank');
+              }
+            }
+          };
+
+          // Coba panggil share langsung; jika ditolak browser karena delay async, tombol di atas tetap siap diklik
+          try {
+            await navigator.share({
+              title: 'Formulir Aplikasi Karyawan',
+              text: pesanWA,
+              files: [pdfFile]
+            });
+            showToast('Berhasil membuka menu berbagi ke WhatsApp!', 'success');
+            return;
+          } catch (autoShareErr) {
+            if (autoShareErr && autoShareErr.name === 'AbortError') {
+              return;
+            }
+            showToast('PDF terunduh! Klik tombol biru/hijau di bawah untuk mengirim ke WA.', 'info');
+          }
+        } else {
+          btnShareNativeNow.classList.add('hidden');
+          showToast('PDF berhasil terunduh! Klik tombol "Buka WhatsApp Admin Sekarang".', 'success');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Terjadi kendala saat membuat PDF. Silakan gunakan tombol Unduh PDF.', 'error');
       } finally {
         btn.disabled = false;
-        btnLabel.textContent = 'Buat & Kirim PDF Sekarang';
+        btnLabel.textContent = 'Buat Ulang PDF';
       }
     }
 
