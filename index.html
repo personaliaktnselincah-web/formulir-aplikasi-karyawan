@@ -983,37 +983,43 @@
 
     /**
      * PENANGANAN INPUT HURUF CETAK OTOMATIS & VALIDASI ANGKA
+     * Menggunakan CSS uppercase saat mengetik dan konversi permanen saat blur/change
+     * agar tidak bentrok dengan IME / autocorrect / spasi / koma pada keyboard HP.
      */
     function bindInputListeners() {
       document.querySelectorAll('[data-uppercase="true"]').forEach((input) => {
-        input.addEventListener('input', function () {
+        input.setAttribute('autocapitalize', 'characters');
+        input.setAttribute('autocomplete', 'off');
+        input.setAttribute('autocorrect', 'off');
+        input.setAttribute('spellcheck', 'false');
+
+        input.addEventListener('blur', function () {
           const upper = this.value.toUpperCase();
           if (this.value !== upper) {
-            const start = this.selectionStart;
-            const end = this.selectionEnd;
             this.value = upper;
-            try {
-              if (typeof start === 'number' && typeof end === 'number') {
-                this.setSelectionRange(start, end);
-              }
-            } catch (e) {
-              // Abaikan pada browser mobile yang tidak mendukung selectionRange
-            }
           }
+          saveFormToStorage();
+          updatePrintPreview();
         });
       });
 
       const nikInput = document.getElementById('nik');
       if (nikInput) {
         nikInput.addEventListener('input', function () {
-          this.value = this.value.replace(/\D/g, '').slice(0, 16);
+          const cleaned = this.value.replace(/\D/g, '').slice(0, 16);
+          if (this.value !== cleaned) {
+            this.value = cleaned;
+          }
         });
       }
 
       const rekInput = document.getElementById('no_rek_bca');
       if (rekInput) {
         rekInput.addEventListener('input', function () {
-          this.value = this.value.replace(/\D/g, '');
+          const cleaned = this.value.replace(/\D/g, '');
+          if (this.value !== cleaned) {
+            this.value = cleaned;
+          }
         });
       }
 
